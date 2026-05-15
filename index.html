@@ -14,9 +14,10 @@
       color: #e2e8f0;
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
       padding: 2rem;
+      gap: 1.5rem;
     }
 
     .card {
@@ -24,14 +25,21 @@
       border: 1px solid #334155;
       border-radius: 12px;
       padding: 2.5rem 2rem;
-      max-width: 480px;
       width: 100%;
+      max-width: 560px;
     }
 
     .logo { font-size: 1.5rem; font-weight: 700; color: #38bdf8; margin-bottom: 0.25rem; }
     .subtitle { color: #94a3b8; font-size: 0.875rem; margin-bottom: 2rem; }
 
-    h2 { font-size: 1rem; font-weight: 600; color: #cbd5e1; margin-bottom: 1rem; }
+    h2 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      margin-bottom: 1rem;
+    }
 
     ol {
       list-style: none;
@@ -106,9 +114,80 @@
       margin-bottom: 1.5rem;
       display: none;
     }
+
+    /* ── Update guide card ── */
+    .steps-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .step-block {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .step-block .step-title {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .step-block .step-title .num {
+      background: #334155;
+      color: #cbd5e1;
+      font-size: 0.7rem;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    pre {
+      padding: 0.75rem;
+      font-size: 0.78rem;
+      line-height: 1.6;
+      color: #94a3b8;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .comment { color: #475569; }
+    .cmd     { color: #e2e8f0; }
+    .flag    { color: #38bdf8; }
+    .str     { color: #86efac; }
+
+    .copy-btn {
+      float: right;
+      margin: 0.4rem 0.5rem 0 0;
+      background: #334155;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .copy-btn:hover { background: #475569; color: #e2e8f0; }
+    .copy-btn.copied { color: #86efac; }
   </style>
 </head>
 <body>
+
+  <!-- ── Flash card ──────────────────────────────────────────── -->
   <div class="card">
     <div class="logo">StocksESP32</div>
     <div class="subtitle">OLED stock portfolio dashboard &mdash; one-click firmware installer</div>
@@ -118,17 +197,17 @@
       Please use <strong>Chrome</strong> or <strong>Edge</strong> on desktop.
     </div>
 
-    <h2>Steps</h2>
+    <h2>Flash firmware</h2>
     <ol>
       <li>Plug the <strong>ESP32-C3 SuperMini</strong> into a USB port on this computer.</li>
       <li>Click <strong>Install</strong> and select the serial port that appears.</li>
-      <li>Wait ~30 s for flashing to finish — the board reboots automatically.</li>
+      <li>Wait ~30 s for flashing — the board reboots automatically.</li>
       <li>
-        On first boot the device opens a WiFi AP called <strong>StocksESP32</strong>.
-        Connect to it, open the captive portal, and enter your WiFi credentials +
-        Central API URL + Pair Code.
+        Device opens a WiFi AP called <strong>StocksESP32</strong> (pass: <code>StocksESP32</code>).
+        Connect, open the captive portal, enter WiFi credentials +
+        <em>Central API URL</em> + <em>Pair Code</em>.
       </li>
-      <li>The OLED shows a QR code — scan it to provision your private VM.</li>
+      <li>Scan the QR code on the OLED to provision your private VM.</li>
     </ol>
 
     <div class="flash-row">
@@ -141,14 +220,76 @@
     </div>
   </div>
 
+  <!-- ── Update guide card ───────────────────────────────────── -->
+  <div class="card">
+    <h2>Push a firmware update</h2>
+    <p style="font-size:0.8rem;color:#64748b;margin-bottom:1.25rem;">
+      Run these three steps whenever you build new firmware. The installer page
+      updates automatically after the push.
+    </p>
+
+    <div class="steps-grid">
+
+      <div class="step-block">
+        <div class="step-title">
+          <span class="num">1</span> Build firmware (PlatformIO)
+          <button class="copy-btn" data-target="cmd1">copy</button>
+        </div>
+        <pre id="cmd1"><span class="comment"># In your private stocks-dashboard repo</span>
+<span class="cmd">cd</span> <span class="str">d:\Coding-2\stocks-dashboard\firmware\StocksESP32</span>
+<span class="cmd">pio run</span></pre>
+      </div>
+
+      <div class="step-block">
+        <div class="step-title">
+          <span class="num">2</span> Copy binary to installer repo
+          <button class="copy-btn" data-target="cmd2">copy</button>
+        </div>
+        <pre id="cmd2"><span class="cmd">copy</span> <span class="str">merged-firmware.bin</span> <span class="str">d:\Coding-2\stocksesp32-installer\merged-firmware.bin</span></pre>
+      </div>
+
+      <div class="step-block">
+        <div class="step-title">
+          <span class="num">3</span> Bump version + push
+          <button class="copy-btn" data-target="cmd3">copy</button>
+        </div>
+        <pre id="cmd3"><span class="cmd">cd</span> <span class="str">d:\Coding-2\stocksesp32-installer</span>
+
+<span class="comment"># Edit manifest.json → bump "version" to e.g. "0.2.0"</span>
+<span class="comment"># Then commit and push:</span>
+<span class="cmd">git add</span> merged-firmware.bin manifest.json
+<span class="cmd">git commit -m</span> <span class="str">"firmware v0.2.0"</span>
+<span class="cmd">git push</span></pre>
+      </div>
+
+    </div>
+  </div>
+
   <script>
+    // Browser warning
     if (!('serial' in navigator)) {
       document.getElementById('browserWarn').style.display = 'block';
     }
+
+    // Read version from manifest
     fetch('manifest.json')
       .then(r => r.json())
       .then(m => { document.getElementById('version').textContent = 'v' + (m.version || '?'); })
       .catch(() => { document.getElementById('version').textContent = ''; });
+
+    // Copy buttons
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pre = document.getElementById(btn.dataset.target);
+        // Strip HTML tags to get plain text
+        const text = pre.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+          btn.textContent = 'copied!';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
+        });
+      });
+    });
   </script>
 </body>
 </html>
